@@ -1,0 +1,89 @@
+{% extends 'poste/base.html' %}
+
+{% block title %}Modifier le profil{% endblock %}
+
+{% block main %}
+<style>
+  .card {max-width:820px;margin:0 auto}
+  .avatar {width:120px;height:120px;border-radius:8px;object-fit:cover}
+</style>
+
+<div class="card">
+  <div class="card-body">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h3 class="mb-0">Modifier le profil</h3>
+      <div>
+        <a class="btn btn-outline-secondary" href="javascript:history.back()"><i class="bi bi-arrow-left"></i> Retour</a>
+      </div>
+    </div>
+
+    {% if errors %}
+      <div class="alert alert-danger">{% for e in errors %}<div>{{ e }}</div>{% endfor %}</div>
+    {% endif %}
+    {% if success %}
+      <div class="alert alert-success">{{ success }}</div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Pseudo</label>
+          <input class="form-control" value="{{ user.username }}" disabled>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Poste</label>
+          <input class="form-control" value="{{ user.get_poste_display }}" disabled>
+        </div>
+
+        <div class="col-md-6">
+          <label for="first_name" class="form-label">Prénom</label>
+          <input id="first_name" name="first_name" class="form-control" value="{{ user.first_name }}" required>
+        </div>
+
+        <div class="col-md-6">
+          <label for="last_name" class="form-label">Nom</label>
+          <input id="last_name" name="last_name" class="form-control" value="{{ user.last_name }}">
+        </div>
+
+        <div class="col-md-6">
+          <label for="email" class="form-label">Email</label>
+          <input id="email" name="email" type="email" class="form-control" value="{{ user.email }}" required>
+        </div>
+
+        <div class="col-md-6">
+          <label for="photo" class="form-label">Photo (optionnel)</label>
+          <input id="photo" name="photo" type="file" accept="image/*" class="form-control">
+        </div>
+
+        <div class="col-12">
+          <label for="password" class="form-label">Nouveau mot de passe (optionnel)</label>
+          <input id="password" name="password" type="password" class="form-control">
+        </div>
+
+        <div class="col-12 mb-3">
+            <label class="form-label fw-bold">Types de prestation</label>
+            <div class="row">
+                {% for p in prestations %}
+                <div class="col-md-4 col-sm-6 mb-2">
+                    <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="prestation_types" value="{{ p.id }}" id="p{{ p.id }}"
+                        {% if p in user.prestation_types.all %}checked{% endif %}>
+                    <label class="form-check-label" for="p{{ p.id }}">{{ p.name }}</label>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="col-12">
+          <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg"></i> Enregistrer</button>
+          <a class="btn btn-secondary" href="{% url 'profil' %}">Annuler</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+                

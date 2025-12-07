@@ -1,0 +1,46 @@
+{% extends 'poste/base.html' %}
+
+{% block title %}Profil{% endblock %}
+
+{% block main %}
+<style>
+  .card {max-width:820px;margin:0 auto}
+  .avatar {width:120px;height:120px;border-radius:8px;object-fit:cover}
+</style>
+
+<div class="card">
+  <div class="card-body">
+    <div class="d-flex gap-4">
+      <div>
+        {% if user.photo %}
+          <img src="{{ user.photo.url }}" alt="Photo" class="avatar">
+        {% else %}
+          <div class="avatar bg-secondary d-flex align-items-center justify-content-center text-white">
+            <i class="bi bi-person" style="font-size:40px"></i>
+          </div>
+        {% endif %}
+      </div>
+      <div class="flex-fill">
+        <h3>{{ user.first_name }} {{ user.last_name }}</h3>
+        <p><strong>Pseudo:</strong> {{ user.username }}</p>
+        <p><strong>Email:</strong> {{ user.email }}</p>
+        <p><strong>Poste:</strong> {{ user.get_poste_display }}</p>
+        <p><strong>Agence:</strong> {% if user.agence %}{{ user.agence.name }}{% else %}—{% endif %}</p>
+                <p><strong>Prestations:</strong>
+                  {% if user.prestation_types.all %}
+                    {% for p in user.prestation_types.all %}
+                      <span class="badge bg-secondary">{{ p.name }}</span>
+                    {% empty %}
+                      —
+                    {% endfor %}
+                  {% else %}
+                    —
+                  {% endif %}
+                </p>
+                <p><a class="btn btn-outline-primary" href="{% url 'modifier_profil' %}"><i class="bi bi-pencil"></i> Modifier le profil</a></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {% endblock %}

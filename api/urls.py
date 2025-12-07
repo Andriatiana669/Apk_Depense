@@ -1,0 +1,19 @@
+from django.urls import path, include
+from rest_framework import routers
+from . import views
+
+router = routers.DefaultRouter()
+router.register(r'users', views.UserViewSet)
+router.register(r'agencies', views.AgencyViewSet)
+
+urlpatterns = [
+    path('connexion/', views.connexion_view, name='connexion'),
+    path('inscription/', views.inscription_view, name='inscription'),
+    path('logout/', views.logout_view, name='logout'),
+    path('dashboard/', views.dashboard_view, name='dashboard'),
+    path('switch/', views.switch_view, name='switch'),
+    path('agencies/', views.agencies_view, name='agencies'),
+    path('profil/', views.profil_view, name='profil'),
+    path('modifier-profil/', views.modifier_profil_view, name='modifier_profil'),
+    path('', include(router.urls)),
+]

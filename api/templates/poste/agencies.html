@@ -1,0 +1,37 @@
+{% extends 'poste/base.html' %}
+{% block title %}Agences{% endblock %}
+{% block main %}
+  <h2><i class="bi bi-building"></i> Agences</h2>
+
+  <div class="row g-4">
+    {% if agencies_data %}
+      {% for item in agencies_data %}
+        <div class="col-md-6 col-lg-4">
+          <div class="card">
+            <div class="card-header brand-header text-white">
+              <h5 class="mb-0">{{ item.agency.name }}</h5>
+            </div>
+            <div class="card-body">
+              <p><strong>Total de membres:</strong> {{ item.total_members }}</p>
+              <div class="mt-3">
+                <h6>Répartition par poste:</h6>
+                <ul class="list-unstyled">
+                  {% for poste_label, count in item.poste_breakdown.items %}
+                    <li class="d-flex justify-content-between py-1 border-bottom">
+                      <span>{{ poste_label }}</span>
+                      <span class="badge bg-secondary">{{ count }}</span>
+                    </li>
+                  {% endfor %}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="col-12">
+        <div class="alert alert-info">Aucune agence trouvée.</div>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}
