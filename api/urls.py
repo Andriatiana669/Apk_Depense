@@ -15,5 +15,9 @@ urlpatterns = [
     path('agencies/', views.agencies_view, name='agencies'),
     path('profil/', views.profil_view, name='profil'),
     path('modifier-profil/', views.modifier_profil_view, name='modifier_profil'),
-    path('', include(router.urls)),
+    path('', include(router.urls)), 
+
+    # Vues AJAX pour commercial (modal et filtres)
+    path('create-appel-offre/', views.create_appel_offre, name='create_appel_offre'),
+    path('get-ca-users-agence/', views.get_ca_users_agence, name='get_ca_users_agence'),
 ]

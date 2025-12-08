@@ -3,8 +3,13 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
 from django.contrib.auth.decorators import login_required
 from rest_framework import viewsets, permissions
-from .models import User, Agency, PrestationType
+from .models import User, Agency, PrestationType, AppelOffres
 from .serializers import UserSerializer, AgencySerializer
+from django.views.decorators.csrf import csrf_exempt
+from datetime import date, datetime 
+from django.db.models import Count
+from django.http import JsonResponse
+
 
 
 def connexion_view(request):
@@ -251,3 +256,112 @@ class AgencyViewSet(viewsets.ModelViewSet):
 	queryset = Agency.objects.all()
 	serializer_class = AgencySerializer
 	permission_classes = [permissions.AllowAny]
+
+
+# Crée une appel d'offre pour le poste 'COMMERCIAL'
+@login_required
+def create_appel_offre(request):
+    if request.method == 'POST':
+        # Parser les dates (ex. format 'YYYY-MM-DDTHH:MM' depuis <input type="datetime-local">)
+        def parse_date(date_str):
+            return datetime.strptime(date_str, '%Y-%m-%dT%H:%M') if date_str else None
+
+        date_debut_prevue_AO = parse_date(request.POST.get('date_debut_prevue_AO'))
+        date_debut_reelle_AO = parse_date(request.POST.get('date_debut_reelle_AO'))
+        date_fin_prevue_AO = parse_date(request.POST.get('date_fin_prevue_AO'))
+        date_fin_reelle_AO = parse_date(request.POST.get('date_fin_reelle_AO'))
+        description_AO = request.POST.get('description_AO')
+        prestation_ids = request.POST.getlist('prestations')
+        
+        next_number = AppelOffres.objects.filter(reference_ID__startswith=f"AO-{date.today().year}").aggregate(total=Count('id'))['total'] + 1
+        reference_ID = f"AO-{date.today().year}-{str(next_number).zfill(3)}"
+
+        responsable_ca = User.objects.filter(poste=User.Poste.CA).first()
+        if not responsable_ca:
+            messages.warning(request, "Aucun responsable CA trouvé ; assigné à vous-même.")
+            responsable_ca = request.user
+
+        appel_offre = AppelOffres.objects.create(
+            reference_ID=reference_ID,
+            date_debut_prevue_AO=date_debut_prevue_AO,
+            date_debut_reelle_AO=date_debut_reelle_AO,
+            date_fin_prevue_AO=date_fin_prevue_AO,
+            date_fin_reelle_AO=date_fin_reelle_AO,
+            description_AO=description_AO,
+            couleur=request.POST.get('couleur', '#007bff'),
+            responsable_COM=request.user,
+            responsable_CA=responsable_ca,
+            statut='EN_COURS',  # Ajouté pour cohérence
+        )
+
+        if prestation_ids:
+            prestations = PrestationType.objects.filter(pk__in=prestation_ids)
+            appel_offre.prestations.set(prestations)
+        
+        messages.success(request, "L'appel d'offre a été créé avec succès.")
+        return redirect('dashboard')
+    
+    # Pour GET : render le formulaire
+    context = {'prestations': PrestationType.objects.all()}  # Ajoute ce qui est needed
+    return render(request, 'poste/base_commercial.html', context)  # Chemin corrigé
+
+
+# Obtenir les utilisateurs avec le poste 'CA' par 'Agency'
+def get_ca_users_agence(request):
+    if request.method == 'GET':
+        try:
+            agency_id = request.GET.get('agency_id')
+            if not agency_id:
+                return JsonResponse({'error': 'agency_id est requis.'}, status=400)
+            
+            ca_users = User.objects.filter(agence_id=agency_id, poste=User.Poste.CA, is_active=True)  # Renommé
+            users_data = [{'id': user.id, 'username': user.username, 'email': user.email} for user in ca_users]
+            return JsonResponse({'users': users_data}, status=200)
+        
+        except ValueError:  # Pour agency_id non-int
+            return JsonResponse({'error': 'agency_id invalide.'}, status=400)
+        except Exception as e:
+            return JsonResponse({'error': str(e)}, status=500)  # 500 pour vraies erreurs
+
+    return JsonResponse({'error': 'Méthode GET seulement.'}, status=405)
+		
+
+
+@login_required
+def base_commercial_view(request):
+    """Render the commercial interface dashboard."""
+    if request.user.poste != User.Poste.COMMERCIAL:
+        messages.error(request, "Accès refusé : vous n'êtes pas un commercial.")
+        return redirect('api/profile')
+    
+    # Récupérer les personnes avec le poste 'COMMERCIAL'
+    utilisateurs_commerciaux = User.objects.filter(poste=User.Poste.COMMERCIAL, is_active=True)
+
+    # Récupérer toutes les prestations
+    prestations = PrestationType.objects.all()
+
+    context = {
+        'utilisateurs_commerciaux': utilisateurs_commerciaux,
+        'prestations': prestations,
+        'user': request.user,
+    }
+
+    # Récupérer et grouper les AO par statut (seulement ceux du user ou de son agence pour sécurité)
+    appels_offres = AppelOffres.objects.filter(responsable_COM=request.user).order_by('-created_at')  # Ou .filter(agence_ca_All=request.user.agence) si pertinent
+    
+    # Grouper par statut (ajoute 'EN_ATTENTE' si tu l'as ajouté au modèle)
+    statuts = ['EN_ATTENTE', 'EN_COURS', 'GAGNE', 'PERDU']
+    appels_offres_par_statut = {}
+    for statut in statuts:
+        appels_offres_par_statut[statut] = appels_offres.filter(statut=statut)
+    
+    context.update({
+        'utilisateurs_commerciaux': utilisateurs_commerciaux,
+        'prestations': prestations,
+        'user': request.user,
+        'appels_offres_par_statut': appels_offres_par_statut,  # Nouveau
+    })
+	
+    return render(request, 'poste/base_commercial.html', context)
+
+
