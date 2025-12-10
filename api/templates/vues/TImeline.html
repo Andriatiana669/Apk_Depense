@@ -1,0 +1,1400 @@
+{% extends 'Agences/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-chart-line me-2"></i>Tableau de Bord Commercial</h2>
+    <div class="dropdown">
+        <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+            <i class="fas fa-plus me-2"></i>Nouvelle Action
+        </button>
+        <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#appelOffreModal">
+                <i class="fas fa-bullhorn me-2"></i>Lancer un appel d'offre
+            </a></li>
+        </ul>
+    </div>
+</div>
+
+<!-- Alertes pour les appels d'offre en retard -->
+<div id="alertes-container"></div>
+
+<!-- Sélecteur de Vue -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="btn-group w-100" role="group">
+                    <button type="button" class="btn btn-outline-primary" data-view="gantt">
+                        <i class="fas fa-project-diagram me-2"></i>Vue Gantt
+                    </button>
+                    <button type="button" class="btn btn-outline-primary" data-view="kanban">
+                        <i class="fas fa-columns me-2"></i>Vue Kanban
+                    </button>
+                    <button type="button" class="btn btn-outline-primary active" data-view="timeline">
+                        <i class="fas fa-stream me-2"></i>Timeline
+                    </button>
+                    <button type="button" class="btn btn-outline-primary" data-view="calendar">
+                        <i class="fas fa-calendar-alt me-2"></i>Calendrier
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filtres -->
+<div class="row mb-4" style="position: relative; z-index: 1050;">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="fas fa-filter me-2"></i>Filtres
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <!-- Filtre État -->
+                    <div class="col-md-3 mb-3">
+                        <div class="dropdown">
+                            <button class="btn btn-outline-secondary dropdown-toggle w-100 text-start d-flex align-items-center justify-content-between"
+                                    type="button"
+                                    id="dropdownEtat" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-tasks me-2"></i>État
+                            </button>
+                            <div class="dropdown-menu p-3 ps-5" aria-labelledby="dropdownEtat" style="width: 100%; max-height: 300px; overflow-y: auto;">
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input filter-checkbox" type="checkbox" value="En attente" id="filter-en-attente" checked>
+                                    <label class="form-check-label" for="filter-en-attente">
+                                        En Attente
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input filter-checkbox" type="checkbox" value="En cours" id="filter-en-cours" checked>
+                                    <label class="form-check-label" for="filter-en-cours">
+                                        En Cours
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input filter-checkbox" type="checkbox" value="Gagné" id="filter-gagne" checked>
+                                    <label class="form-check-label" for="filter-gagne">
+                                        Gagné
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input filter-checkbox" type="checkbox" value="Perdu" id="filter-perdu" checked>
+                                    <label class="form-check-label" for="filter-perdu">
+                                        Perdu
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filtre Agence -->
+                    <div class="col-md-3 mb-3">
+                        <div class="dropdown">
+                            <button class="btn btn-outline-secondary dropdown-toggle w-100 text-start d-flex align-items-center justify-content-between"
+                                    type="button"
+                                    id="dropdownAgence" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-building me-2"></i>Agence
+                            </button>
+                            <div class="dropdown-menu p-3 ps-5" aria-labelledby="dropdownAgence" style="width: 100%; max-height: 300px; overflow-y: auto;">
+                                {% for agence in agences %}
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input filter-checkbox" type="checkbox" value="{{ agence.nom }}" id="filter-agence-{{ agence.id }}" checked>
+                                    <label class="form-check-label" for="filter-agence-{{ agence.id }}">
+                                        {{ agence.nom }}
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filtre Responsable CA -->
+                    <div class="col-md-3 mb-3">
+                        <div class="dropdown">
+                            <button class="btn btn-outline-secondary dropdown-toggle w-100 text-start d-flex align-items-center justify-content-between"
+                                    type="button"
+                                    id="dropdownCA" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-user-tie me-2"></i>Responsable CA
+                            </button>
+                            <div class="dropdown-menu p-3 ps-5" aria-labelledby="dropdownCA" style="width: 100%; max-height: 300px; overflow-y: auto;">
+                                <div id="filter-ca-content">
+                                    <!-- Chargé dynamiquement -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filtre Types de Prestation -->
+                    <div class="col-md-3 mb-3">
+                        <div class="dropdown">
+                            <button class="btn btn-outline-secondary dropdown-toggle w-100 text-start d-flex align-items-center justify-content-between"
+                                    type="button"
+                                    id="dropdownPrestation" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="far fa-clipboard me-2"></i>Types de Prestation
+                            </button>
+                            <div class="dropdown-menu p-3 ps-5" aria-labelledby="dropdownPrestation" style="width: 100%; max-height: 300px; overflow-y: auto;">
+                                {% for prestation in prestations %}
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input filter-checkbox" type="checkbox" value="{{ prestation.nom }}" id="filter-prestation-{{ prestation.id }}" checked>
+                                    <label class="form-check-label" for="filter-prestation-{{ prestation.id }}">
+                                        {{ prestation.nom }}
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-2">
+                    <div class="col-md-6 mb-3">
+                        <div class="dropdown">
+                            <button class="btn btn-outline-secondary dropdown-toggle w-100 text-start d-flex align-items-center justify-content-between"
+                                    type="button"
+                                    id="dropdownAO" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="far fa-folder me-2"></i>Appels d'Offre
+                            </button>
+                            <div class="dropdown-menu p-3 ps-5" aria-labelledby="dropdownAO" style="width: 100%; max-height: 300px; overflow-y: auto;">
+                                <div id="filter-ao-content">
+                                    <!-- Chargé dynamiquement -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-3 d-flex justify-content-between">
+                    <button class="btn btn-sm btn-outline-secondary" id="reset-filters">
+                        <i class="fas fa-redo me-1"></i>Réinitialiser les filtres
+                    </button>
+                    <button class="btn btn-sm btn-primary" id="apply-filters">
+                        <i class="fas fa-check me-1"></i>Appliquer les filtres
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Vue Timeline -->
+<div id="timeline-view" class="view-content">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-stream me-2"></i>Timeline - Appels d'Offre
+                    </h5>
+                    <div class="d-flex align-items-center">
+                        <div class="timeline-info me-2">
+                            <span class="badge bg-primary">
+                                <i class="fas fa-clock me-1"></i>
+                                <span id="timeline-current-time"></span>
+                            </span>
+                        </div>
+                        <div class="timeline-controls">
+                            <!-- Contrôles ajoutés dynamiquement -->
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="timeline-container">
+                        <div class="timeline-header" id="timeline-header">
+                            <!-- En-tête de timeline généré dynamiquement -->
+                        </div>
+                        <div class="timeline-events" id="timeline-events">
+                            <!-- Événements de timeline générés dynamiquement -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour lancer un appel d'offre -->
+<div class="modal fade" id="appelOffreModal" tabindex="-1" aria-labelledby="appelOffreModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="appelOffreModalLabel">
+                    <i class="fas fa-bullhorn me-2"></i>Lancer un Nouvel Appel d'Offre
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="appelOffreForm">
+                <div class="modal-body">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="date_debut" class="form-label">Date de Début *</label>
+                            <input type="date" class="form-control" id="date_debut" name="date_debut" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="date_fin" class="form-label">Date de Fin *</label>
+                            <input type="date" class="form-control" id="date_fin" name="date_fin" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="agence" class="form-label">Agence *</label>
+                            <select class="form-select" id="agence" name="agence" required>
+                                <option value="">Sélectionnez une agence</option>
+                                {% for agence in agences %}
+                                <option value="{{ agence.id }}">{{ agence.nom }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Type de Prestation - Cases à cocher avec recherche -->
+                    <div class="mb-3">
+                        <label class="form-label">Types de Prestation *</label>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <input type="text" class="form-control" id="prestation-search"
+                                           placeholder="Rechercher une prestation...">
+                                </div>
+                                <div class="prestations-container" style="max-height: 200px; overflow-y: auto;">
+                                    {% for prestation in prestations %}
+                                    <div class="form-check mb-2 prestation-item">
+                                        <input class="form-check-input" type="checkbox"
+                                               name="prestations" value="{{ prestation.id }}"
+                                               id="prestation-{{ prestation.id }}">
+                                        <label class="form-check-label" for="prestation-{{ prestation.id }}">
+                                            {{ prestation.nom }}
+                                        </label>
+                                    </div>
+                                    {% empty %}
+                                    <p class="text-muted">Aucune prestation disponible</p>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-text">Sélectionnez une ou plusieurs prestations</div>
+                    </div>
+
+                    <!-- Responsable CA -->
+                    <div class="mb-3">
+                        <label for="responsable_ca" class="form-label">Responsable CA *</label>
+                        <select class="form-select" id="responsable_ca" name="responsable_ca" required disabled>
+                            <option value="">Chargement des responsables...</option>
+                        </select>
+                        <div class="form-text" id="responsable-help">
+                            Sélectionnez d'abord une agence et au moins une prestation
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description (optionnelle)</label>
+                        <textarea class="form-control" id="description" name="description" rows="3"
+                                  placeholder="Description de l'appel d'offre..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary" id="submit-btn">
+                        <i class="fas fa-rocket me-2"></i>Lancer l'Appel d'Offre
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour marquer comme gagné -->
+<div class="modal fade" id="gagneModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">Marquer comme Gagné</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir marquer cet appel d'offre comme gagné ?</p>
+                <div class="mb-3">
+                    <label for="commentaire_gagne" class="form-label">Commentaire (optionnel)</label>
+                    <textarea class="form-control" id="commentaire_gagne" rows="3"
+                              placeholder="Commentaire sur la réussite..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-success" id="confirm-gagne">
+                    <i class="fas fa-trophy me-2"></i>Marquer comme Gagné
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour marquer comme perdu -->
+<div class="modal fade" id="perduModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Marquer comme Perdu</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir marquer cet appel d'offre comme perdu ?</p>
+                <div class="mb-3">
+                    <label for="commentaire_perdu" class="form-label">Commentaire (optionnel)</label>
+                    <textarea class="form-control" id="commentaire_perdu" rows="3"
+                              placeholder="Commentaire sur l'échec..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-danger" id="confirm-perdu">
+                    <i class="fas fa-times me-2"></i>Marquer comme Perdu
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.view-content {
+    min-height: 600px;
+}
+
+
+/* Garder les dropdowns ouverts */
+.dropdown-menu.show {
+    display: block;
+}
+
+/* Empêcher le menu de fermer */
+.dropdown-menu[data-bs-popper] {
+    margin-top: 0;
+}
+
+/* Style pour les dropdowns de filtres */
+.dropdown-menu {
+    min-width: 250px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+/* Style pour les cases à cocher */
+.dropdown-menu .form-check {
+    padding: 0.25rem 1rem;
+}
+
+.dropdown-menu .form-check-input {
+    margin-right: 0.5rem;
+}
+
+.dropdown-menu .form-check-label {
+    cursor: pointer;
+    user-select: none;
+}
+
+/* Boutons dropdown */
+.dropdown-toggle.filter-dropdown {
+    background-color: #f8f9fa;
+    border-color: #dee2e6;
+    color: #495057;
+    text-align: left;
+}
+
+.dropdown-toggle.filter-dropdown:hover {
+    background-color: #e9ecef;
+    border-color: #dee2e6;
+    color: #495057;
+}
+
+.dropdown-toggle.filter-dropdown::after {
+    float: right;
+    margin-top: 0.5rem;
+}
+
+/* Style pour montrer qu'un filtre est actif */
+.dropdown-toggle.filter-dropdown.active {
+    background-color: #0d6efd;
+    color: white;
+    border-color: #0d6efd;
+}
+
+.dropdown-toggle.filter-dropdown.active::after {
+    border-top-color: white;
+}
+
+/* Indicateur visuel de sélection */
+.filter-indicator {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background-color: #0d6efd;
+    border-radius: 50%;
+    margin-left: 5px;
+}
+
+/* Style pour les cases à cocher dans les dropdowns */
+.dropdown-menu .form-check {
+    padding: 5px 0;
+    margin: 0;
+}
+
+.dropdown-menu .form-check-input {
+    margin-right: 8px;
+}
+
+.dropdown-menu .form-check-label {
+    cursor: pointer;
+    user-select: none;
+}
+
+
+/* Styles pour les selects de filtres */
+.filter-select {
+    min-height: 150px !important;
+    max-height: 200px;
+    overflow-y: auto;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    padding: 8px;
+}
+
+.filter-select option {
+    padding: 5px 8px;
+    border-radius: 3px;
+    margin: 2px 0;
+    cursor: pointer;
+}
+
+.filter-select option:hover {
+    background-color: #f8f9fa;
+}
+
+.filter-select option:checked {
+    background-color: #0d6efd;
+    color: white;
+}
+
+.filter-select option:checked:hover {
+    background-color: #0b5ed7;
+}
+
+.filter-select::-webkit-scrollbar {
+    width: 8px;
+}
+
+.filter-select::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.filter-select::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+
+.filter-select::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+/* Styles Timeline */
+.timeline-container {
+    position: relative;
+    height: 400px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #dee2e6;
+}
+
+.timeline-header {
+    display: flex;
+    background: #e9ecef;
+    border-bottom: 1px solid #dee2e6;
+    overflow-x: hidden;
+}
+
+.timeline-period {
+    padding: 10px 2px;
+    text-align: center;
+    min-width: 100px;
+    border-right: 1px solid #dee2e6;
+    font-weight: bold;
+    flex-shrink: 0;
+    font-size: 0.8em;
+    line-height: 1.2;
+}
+
+.timeline-events {
+    position: relative;
+    height: calc(100% - 50px);
+    overflow: auto;
+}
+
+.timeline-content {
+    min-width: 100%;
+    position: relative;
+    height: 100%;
+}
+
+.timeline-event {
+    position: absolute;
+    background: white;
+    padding: 10px 15px;
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    min-width: 200px;
+    cursor: pointer;
+    transition: all 0.3s;
+    border-left: 4px solid #6c757d;
+    opacity: 0.8;
+}
+
+.timeline-event:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    opacity: 1;
+}
+
+.timeline-event.gagne {
+    background: #28a745 !important;
+    border-left-color: #28a745 !important;
+    color: white;
+}
+
+.timeline-event.perdu {
+    background: #dc3545 !important;
+    border-left-color: #dc3545 !important;
+    color: white;
+}
+
+.timeline-event.gagne::after {
+    content: "🏆";
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    font-size: 14px;
+}
+
+.timeline-event.perdu::after {
+    content: "❌";
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    font-size: 14px;
+}
+
+/* Barre du jour actuel */
+.current-day-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: #dc3545;
+    z-index: 10;
+    pointer-events: none;
+}
+
+.current-day-line::after {
+    content: "Aujourd'hui";
+    position: absolute;
+    top: -25px;
+    left: -30px;
+    background: #dc3545;
+    color: white;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+/* Alertes */
+.alerte-retard {
+    background: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 6px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.alerte-retard h6 {
+    color: #721c24;
+    margin-bottom: 5px;
+}
+
+</style>
+
+<script>
+// Variables globales
+let appelsOffre = [];
+let currentView = 'timeline';
+let currentCalendarDate = new Date();
+let currentYear = new Date().getFullYear();
+let currentTimelineYear = new Date().getFullYear();
+let currentAppelId = null;
+let filtersApplied = false;
+let agencesCouleurs = {};
+
+// Fonction pour sauvegarder la vue active
+function saveCurrentView(view) {
+    localStorage.setItem('currentView', view);
+}
+
+// Fonction pour récupérer la vue active
+function getCurrentView() {
+    return localStorage.getItem('currentView') || 'timeline';
+}
+
+// Fonction pour obtenir le token CSRF
+function getCsrfToken() {
+    return document.querySelector('[name=csrfmiddlewaretoken]').value;
+}
+
+// Fonction pour obtenir la couleur d'un appel (statut prioritaire, sinon agence)
+function getColorForAppel(appel) {
+    const statutColor = getColorForStatut(appel.statut);
+    if (statutColor) {
+        return statutColor;
+    }
+    return agencesCouleurs[appel.agence] || '#007bff';
+}
+
+// Fonction pour charger les couleurs des agences depuis l'API
+function loadAgencesCouleurs() {
+    fetch('/agences/api/agences-couleurs/')
+        .then(response => response.json())
+        .then(data => {
+            agencesCouleurs = data.couleurs;
+            console.log('Couleurs des agences chargées:', agencesCouleurs);
+            updateAllViews();
+        })
+        .catch(error => {
+            console.error('Erreur lors du chargement des couleurs:', error);
+            agencesCouleurs = {};
+        });
+}
+
+
+function preventDropdownClose() {
+    document.querySelectorAll('.dropdown-menu').forEach(dropdown => {
+        dropdown.addEventListener('click', function(e) {
+            e.stopPropagation();
+        });
+    });
+}
+
+
+// Chargement initial des données
+document.addEventListener('DOMContentLoaded', function() {
+    currentView = getCurrentView();
+
+    initializePrestationsSearch();
+    setupEventListeners();
+    loadAppelsOffre();
+    checkAppelsEnRetard();
+    loadAgencesCouleurs();
+    loadFilters();
+
+    setTimeout(() => {
+        switchView(currentView);
+    }, 100);
+});
+
+function initializePrestationsSearch() {
+    const searchInput = document.getElementById('prestation-search');
+    const prestationItems = document.querySelectorAll('.prestation-item');
+
+    if (searchInput) {
+        searchInput.addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+
+            prestationItems.forEach(item => {
+                const label = item.querySelector('.form-check-label').textContent.toLowerCase();
+                if (label.includes(searchTerm)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+    }
+}
+
+function setupEventListeners() {
+    // Changement de vue
+    document.querySelectorAll('[data-view]').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const view = this.getAttribute('data-view');
+            switchView(view);
+        });
+    });
+
+    // Formulaire appel d'offre
+    const agenceSelect = document.getElementById('agence');
+    const appelOffreForm = document.getElementById('appelOffreForm');
+
+    if (agenceSelect) {
+        agenceSelect.addEventListener('change', loadResponsablesCA);
+    }
+
+    // Écouter les changements des cases à cocher prestations
+    document.querySelectorAll('input[name="prestations"]').forEach(checkbox => {
+        checkbox.addEventListener('change', loadResponsablesCA);
+    });
+
+    if (appelOffreForm) {
+        appelOffreForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            launchAppelOffre();
+        });
+    }
+
+    // Validation des dates
+    const dateDebut = document.getElementById('date_debut');
+    const dateFin = document.getElementById('date_fin');
+    if (dateDebut) dateDebut.addEventListener('change', validateDates);
+    if (dateFin) dateFin.addEventListener('change', validateDates);
+
+    // Filtres
+    document.getElementById('apply-filters').addEventListener('click', applyFilters);
+    document.getElementById('reset-filters').addEventListener('click', resetFilters);
+
+    // Modals
+    document.getElementById('confirm-gagne').addEventListener('click', confirmerGagne);
+    document.getElementById('confirm-perdu').addEventListener('click', confirmerPerdu);
+
+    // Empêcher la fermeture des dropdowns quand on clique dedans
+    preventDropdownClose();
+
+    synchronizeTimelineScroll();
+}
+
+
+// === CHARGEMENT DES DONNÉES ===
+
+function loadAppelsOffre() {
+    fetch('/agences/api/appels-offre/')
+        .then(response => response.json())
+        .then(data => {
+            appelsOffre = data.appels_offre;
+            updateAllViews();
+            updateFilterCA();
+            updateFilterAO();
+            updateFilterButtonAppearance();
+            return data;
+        })
+        .catch(error => {
+            console.error('Erreur lors du chargement des appels d\'offre:', error);
+            showError('Erreur lors du chargement des données');
+        });
+}
+
+function checkAppelsEnRetard() {
+    fetch('/agences/api/appels-offre/retard/')
+        .then(response => response.json())
+        .then(data => {
+            if (data.appels_retard && data.appels_retard.length > 0) {
+                showAlertesRetard(data.appels_retard);
+            }
+        })
+        .catch(error => {
+            console.error('Erreur lors de la vérification des retards:', error);
+        });
+}
+
+// === GESTION DES VUES ===
+
+function switchView(view) {
+    currentView = view;
+    saveCurrentView(view);
+
+    // Mettre à jour les boutons
+    document.querySelectorAll('[data-view]').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    document.querySelector(`[data-view="${view}"]`).classList.add('active');
+
+    // Afficher la vue sélectionnée
+    document.querySelectorAll('.view-content').forEach(v => {
+        v.classList.add('d-none');
+    });
+    document.getElementById(`${view}-view`).classList.remove('d-none');
+
+    // Mettre à jour la vue active
+    updateCurrentView();
+}
+
+function updateCurrentView() {
+    switch(currentView) {
+        case 'gantt':
+            window.location.href = "{% url 'gantt_view' %}";
+            break;
+        case 'kanban':
+            window.location.href = "{% url 'kanban_view' %}";
+            break;
+        case 'timeline':
+            addTimelineControls();
+            generateTimelineView();
+            synchronizeTimelineScroll();
+            break;
+        case 'calendar':
+            window.location.href = "{% url 'calendar_view' %}";
+            break;
+    }
+}
+
+function synchronizeTimelineScroll() {
+    const timelineEvents = document.querySelector('.timeline-events');
+    const timelineHeader = document.querySelector('.timeline-header');
+
+    if (timelineEvents && timelineHeader) {
+        timelineEvents.addEventListener('scroll', function() {
+            timelineHeader.scrollLeft = this.scrollLeft;
+            localStorage.setItem('timelineScrollLeft', this.scrollLeft);
+        });
+
+        timelineHeader.addEventListener('wheel', function(e) {
+            timelineEvents.scrollLeft += e.deltaY;
+            e.preventDefault();
+        });
+    }
+}
+
+function prevYearTimeline() {
+    currentTimelineYear--;
+    document.getElementById('timeline-year-display').textContent = currentTimelineYear;
+    generateTimelineView();
+}
+
+function nextYearTimeline() {
+    currentTimelineYear++;
+    document.getElementById('timeline-year-display').textContent = currentTimelineYear;
+    generateTimelineView();
+}
+
+function addTimelineControls() {
+    const timelineControls = document.querySelector('#timeline-view .timeline-controls');
+    if (timelineControls && !document.getElementById('timeline-year-display')) {
+        timelineControls.innerHTML = `
+            <div class="btn-group btn-group-sm">
+                <button class="btn btn-outline-secondary" onclick="prevYearTimeline()">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button class="btn btn-outline-secondary disabled" id="timeline-year-display">${currentTimelineYear}</button>
+                <button class="btn btn-outline-secondary" onclick="nextYearTimeline()">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        `;
+    }
+}
+
+// === GESTION DU FORMULAIRE ===
+
+function getSelectedPrestations() {
+    const selectedPrestations = [];
+    document.querySelectorAll('input[name="prestations"]:checked').forEach(checkbox => {
+        selectedPrestations.push(checkbox.value);
+    });
+    return selectedPrestations;
+}
+
+function loadResponsablesCA() {
+    const agenceId = document.getElementById('agence').value;
+    const prestationsSelectionnees = getSelectedPrestations();
+    const responsableSelect = document.getElementById('responsable_ca');
+    const responsableHelp = document.getElementById('responsable-help');
+
+    if (!responsableSelect) return;
+
+    responsableSelect.innerHTML = '<option value="">Chargement...</option>';
+    responsableSelect.disabled = true;
+
+    if (!agenceId || prestationsSelectionnees.length === 0) {
+        responsableSelect.innerHTML = '<option value="">Sélectionnez d\'abord une agence et des prestations</option>';
+        if (responsableHelp) {
+            responsableHelp.textContent = 'Sélectionnez d\'abord une agence et au moins une prestation';
+        }
+        return;
+    }
+
+    const params = new URLSearchParams({
+        agence_id: agenceId,
+        prestation_ids: prestationsSelectionnees.join(',')
+    });
+
+    fetch(`/agences/api/get-responsables-ca/?${params}`)
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            throw new Error(data.error);
+        }
+
+        const responsables = data.responsables;
+
+        if (responsables.length === 0) {
+            responsableSelect.innerHTML = '<option value="">Aucun responsable CA trouvé</option>';
+            if (responsableHelp) {
+                responsableHelp.textContent = 'Aucun responsable CA avec les prestations sélectionnées dans cette agence';
+            }
+            return;
+        }
+
+        responsableSelect.innerHTML = '<option value="">Sélectionnez un responsable CA</option>';
+        responsables.forEach(responsable => {
+            const option = document.createElement('option');
+            option.value = responsable.id;
+            const prestationsNoms = responsable.types_prestation.map(p => p.nom).join(', ');
+            option.textContent = `${responsable.prenoms} ${responsable.nom} - ${responsable.pseudo} (${prestationsNoms})`;
+            responsableSelect.appendChild(option);
+        });
+
+        responsableSelect.disabled = false;
+        if (responsableHelp) {
+            responsableHelp.textContent = `${responsables.length} responsable(s) CA trouvé(s)`;
+        }
+    })
+    .catch(error => {
+        console.error('Erreur:', error);
+        responsableSelect.innerHTML = '<option value="">Erreur de chargement</option>';
+        if (responsableHelp) {
+            responsableHelp.textContent = 'Erreur lors du chargement des responsables';
+        }
+    });
+}
+
+function validateDates() {
+    const dateDebut = document.getElementById('date_debut');
+    const dateFin = document.getElementById('date_fin');
+    const submitBtn = document.getElementById('submit-btn');
+
+    if (!dateDebut || !dateFin || !submitBtn) return;
+
+    if (dateDebut.value && dateFin.value) {
+        if (new Date(dateDebut.value) >= new Date(dateFin.value)) {
+            submitBtn.disabled = true;
+            showAlert('La date de fin doit être postérieure à la date de début', 'danger');
+        } else {
+            submitBtn.disabled = false;
+            hideAlert();
+        }
+    }
+}
+
+function showAlert(message, type) {
+    hideAlert();
+    const dateFinParent = document.getElementById('date_fin').parentNode;
+    const alert = document.createElement('div');
+    alert.className = `alert alert-${type} alert-dismissible fade show mt-2`;
+    alert.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    dateFinParent.appendChild(alert);
+}
+
+function hideAlert() {
+    const existingAlert = document.querySelector('.alert');
+    if (existingAlert) {
+        existingAlert.remove();
+    }
+}
+
+function launchAppelOffre() {
+    const formData = {
+        agence_id: document.getElementById('agence').value,
+        prestations_ids: getSelectedPrestations(),
+        responsable_ca_id: document.getElementById('responsable_ca').value,
+        date_debut: document.getElementById('date_debut').value,
+        date_fin: document.getElementById('date_fin').value,
+        description: document.getElementById('description').value
+    };
+
+    if (!formData.agence_id || !formData.prestations_ids.length || !formData.responsable_ca_id) {
+        alert('Veuillez remplir tous les champs obligatoires');
+        return;
+    }
+
+    if (new Date(formData.date_debut) >= new Date(formData.date_fin)) {
+        alert('La date de fin doit être postérieure à la date de début');
+        return;
+    }
+
+    fetch('/agences/api/appels-offre/create/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCsrfToken()
+        },
+        body: JSON.stringify(formData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showSuccessMessage('Appel d\'offre créé avec succès !');
+            const modal = bootstrap.Modal.getInstance(document.getElementById('appelOffreModal'));
+            modal.hide();
+            document.getElementById('appelOffreForm').reset();
+            loadAppelsOffre();
+        } else {
+            alert('Erreur: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Erreur:', error);
+        alert('Erreur lors de la création de l\'appel d\'offre');
+    });
+}
+
+// === GÉNÉRATION DES VUES ===
+
+function getAppelsFiltres() {
+    if (!filtersApplied) {
+        return appelsOffre;
+    }
+
+    let etatsSelectionnes = getCheckedValuesForDropdown('dropdownEtat');
+    const agencesSelectionnees = getCheckedValuesForDropdown('dropdownAgence');
+    const caSelectionnes = getCheckedValuesForDropdown('dropdownCA');
+    const prestationsSelectionnees = getCheckedValuesForDropdown('dropdownPrestation');
+    const aoSelectionnes = getCheckedValuesForDropdown('dropdownAO');
+
+    return appelsOffre.filter(appel => {
+        if (etatsSelectionnes.length > 0 && !etatsSelectionnes.includes(appel.statut)) return false;
+        if (agencesSelectionnees.length > 0 && !agencesSelectionnees.includes(appel.agence)) return false;
+        if (caSelectionnes.length > 0 && !caSelectionnes.includes(appel.responsable)) return false;
+        if (prestationsSelectionnees.length > 0) {
+            const hasMatchingPrestation = appel.prestations.some(prestation => prestationsSelectionnees.includes(prestation));
+            if (!hasMatchingPrestation) return false;
+        }
+        if (aoSelectionnes.length > 0 && !aoSelectionnes.includes(appel.reference)) return false;
+        return true;
+    });
+}
+
+function getCheckedValuesForDropdown(dropdownId) {
+    const dropdownButton = document.getElementById(dropdownId);
+    if (!dropdownButton) return [];
+    const dropdownMenu = dropdownButton.nextElementSibling;
+    if (!dropdownMenu || !dropdownMenu.classList.contains('dropdown-menu')) return [];
+    const checkboxes = dropdownMenu.querySelectorAll('.filter-checkbox');
+    const checkedValues = [];
+    checkboxes.forEach(checkbox => {
+        if (checkbox.checked) checkedValues.push(checkbox.value);
+    });
+    return checkedValues;
+}
+
+function generateTimelineView() {
+    const timelineEvents = document.getElementById('timeline-events');
+    const timelineHeader = document.getElementById('timeline-header');
+    const currentTime = document.getElementById('timeline-current-time');
+
+    if (!timelineEvents || !timelineHeader || !currentTime) return;
+
+    timelineEvents.innerHTML = '';
+    timelineHeader.innerHTML = '';
+
+    currentTime.textContent = new Date().toLocaleDateString('fr-FR', {
+        day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+    });
+
+    const appelsFiltres = getAppelsFiltres();
+
+    if (appelsFiltres.length === 0) {
+        timelineEvents.innerHTML = '<div class="text-center text-muted mt-5">Aucun appel d\'offre trouvé</div>';
+        return;
+    }
+
+    let minDate = new Date(currentTimelineYear, 0, 1);
+    let maxDate = new Date(currentTimelineYear, 11, 31);
+    const msPerDay = 1000 * 60 * 60 * 24;
+    const totalDays = Math.floor((maxDate - minDate) / msPerDay) + 1;
+    const dayWidth = 100;
+
+    for (let i = 0; i < totalDays; i++) {
+        const date = new Date(minDate);
+        date.setDate(minDate.getDate() + i);
+        const period = document.createElement('div');
+        period.className = 'timeline-period';
+        period.style.width = `${dayWidth}px`;
+        period.style.minWidth = `${dayWidth}px`;
+        period.textContent = `${date.getDate()}/${date.getMonth() + 1}`;
+        period.title = date.toLocaleDateString('fr-FR');
+        timelineHeader.appendChild(period);
+    }
+
+    const timelineContent = document.createElement('div');
+    timelineContent.className = 'timeline-content';
+    timelineContent.style.width = `${totalDays * dayWidth}px`;
+    timelineContent.style.position = 'relative';
+    timelineContent.style.height = '100%';
+
+    const today = new Date();
+    if (today.getFullYear() === currentTimelineYear) {
+        const todayOffset = Math.floor((today - minDate) / msPerDay);
+        if (todayOffset >= 0 && todayOffset < totalDays) {
+            const todayLine = document.createElement('div');
+            todayLine.className = 'current-day-line';
+            todayLine.style.left = `${todayOffset * dayWidth}px`;
+            todayLine.style.height = '100%';
+            timelineContent.appendChild(todayLine);
+        }
+    }
+
+    appelsFiltres.forEach((appel, index) => {
+        const startDate = new Date(appel.date_debut);
+        let endDate = new Date(appel.date_fin_reelle || appel.date_fin);
+        const visibleStart = new Date(Math.max(startDate, minDate));
+        const visibleEnd = new Date(Math.min(endDate, maxDate));
+
+        if (visibleStart <= visibleEnd) {
+            const vStartOffset = Math.floor((visibleStart - minDate) / msPerDay);
+            const vDuration = Math.floor((visibleEnd - visibleStart) / msPerDay) + 1;
+
+            const event = document.createElement('div');
+            const color = getColorForAppel(appel);
+            event.className = `timeline-event ${appel.statut === 'Gagné' ? 'gagne' : ''} ${appel.statut === 'Perdu' ? 'perdu' : ''}`;
+            event.style.background = color;
+            event.style.borderLeftColor = color;
+            event.style.left = `${vStartOffset * dayWidth}px`;
+            event.style.width = `${vDuration * dayWidth}px`;
+            event.style.top = `${(index % 4) * 100 + 20}px`;
+            event.style.position = 'absolute';
+            event.innerHTML = `
+                <div class="timeline-event-content" style="color: ${appel.statut === 'Gagné' || appel.statut === 'Perdu' ? 'white' : 'black'}">
+                    <strong>${appel.reference}</strong><br>
+                    <small>${appel.agence}</small>
+                </div>
+            `;
+            event.onclick = () => showAppelOffreDetails(appel.id);
+            timelineContent.appendChild(event);
+        }
+    });
+
+    timelineEvents.appendChild(timelineContent);
+
+    setTimeout(() => {
+        const timelineEventsEl = document.querySelector('.timeline-events');
+        if (timelineEventsEl) {
+            const savedScroll = localStorage.getItem('timelineScrollLeft');
+            if (savedScroll) timelineEventsEl.scrollLeft = parseFloat(savedScroll);
+        }
+    }, 0);
+}
+
+// === GESTION DES FILTRES ===
+
+function saveFilters() {
+    const filters = {};
+    document.querySelectorAll('.filter-checkbox').forEach(checkbox => {
+        filters[checkbox.id] = checkbox.checked;
+    });
+    localStorage.setItem('commercialFilters', JSON.stringify(filters));
+    localStorage.setItem('filtersAppliedCommercial', filtersApplied.toString());
+}
+
+function loadFilters() {
+    const savedFilters = localStorage.getItem('commercialFilters');
+    const savedApplied = localStorage.getItem('filtersAppliedCommercial');
+
+    if (savedFilters) {
+        const filters = JSON.parse(savedFilters);
+        Object.keys(filters).forEach(id => {
+            const checkbox = document.getElementById(id);
+            if (checkbox) checkbox.checked = filters[id];
+        });
+    }
+    if (savedApplied) filtersApplied = (savedApplied === 'true');
+}
+
+function applyFilters() {
+    filtersApplied = true;
+    saveFilters();
+    updateFilterButtonAppearance();
+    updateAllViews();
+    showSuccessMessage('Filtres appliqués avec succès');
+}
+
+function resetFilters() {
+    filtersApplied = false;
+    document.querySelectorAll('.filter-checkbox').forEach(checkbox => {
+        checkbox.checked = true;
+    });
+    saveFilters();
+    updateFilterButtonAppearance();
+    updateAllViews();
+    showSuccessMessage('Filtres réinitialisés');
+}
+
+// === FONCTIONS UTILITAIRES ===
+
+function updateAllViews() {
+    generateTimelineView();
+}
+
+function updateFilterCA() {
+    const filterCA = document.getElementById('filter-ca-content');
+    const responsables = [...new Set(appelsOffre.map(ao => ao.responsable))];
+    filterCA.innerHTML = '';
+    responsables.forEach(ca => {
+        if (ca && ca !== 'Non assigné') {
+            const uniqueId = `filter-ca-${ca.replace(/\s+/g, '-').toLowerCase()}`;
+            filterCA.innerHTML += `<div class="form-check mb-2"><input class="form-check-input filter-checkbox" type="checkbox" value="${ca}" id="${uniqueId}" checked><label class="form-check-label" for="${uniqueId}">${ca}</label></div>`;
+        }
+    });
+}
+
+function updateFilterAO() {
+    const filterAO = document.getElementById('filter-ao-content');
+    const references = [...new Set(appelsOffre.map(ao => ao.reference))];
+    filterAO.innerHTML = '';
+    references.forEach(reference => {
+        const uniqueId = `filter-ao-${reference.replace(/\s+/g, '-').toLowerCase()}`;
+        filterAO.innerHTML += `<div class="form-check mb-2"><input class="form-check-input filter-checkbox" type="checkbox" value="${reference}" id="${uniqueId}" checked><label class="form-check-label" for="${uniqueId}">${reference}</label></div>`;
+    });
+}
+
+function updateFilterButtonAppearance() {
+    const dropdowns = [
+        { id: 'dropdownEtat', name: 'État' },
+        { id: 'dropdownAgence', name: 'Agence' },
+        { id: 'dropdownCA', name: 'Responsable CA' },
+        { id: 'dropdownPrestation', name: 'Types de Prestation' },
+        { id: 'dropdownAO', name: 'Appels d\'Offre' }
+    ];
+    dropdowns.forEach(dropdown => {
+        const button = document.getElementById(dropdown.id);
+        if (button) {
+            const originalIcon = button.querySelector('i');
+            const iconClass = originalIcon ? originalIcon.className : 'fas fa-tasks me-2';
+            const checkedValues = getCheckedValuesForDropdown(dropdown.id);
+            const totalCheckboxes = button.nextElementSibling ? button.nextElementSibling.querySelectorAll('.filter-checkbox').length : 0;
+            let buttonHtml = `<i class="${iconClass}"></i>${dropdown.name}`;
+            if (checkedValues.length === totalCheckboxes) {
+                button.classList.remove('active');
+            } else if (checkedValues.length === 0) {
+                buttonHtml += ` <span class="badge bg-danger">Aucun</span>`;
+                button.classList.add('active');
+            } else {
+                buttonHtml += ` <span class="badge bg-primary">${checkedValues.length}</span>`;
+                button.classList.add('active');
+            }
+            button.innerHTML = buttonHtml;
+        }
+    });
+}
+
+function showAlertesRetard(appelsEnRetard) {
+    const container = document.getElementById('alertes-container');
+    container.innerHTML = '';
+    appelsEnRetard.forEach(appel => {
+        const alerte = document.createElement('div');
+        alerte.className = 'alerte-retard';
+        alerte.innerHTML = `<h6><i class="fas fa-exclamation-triangle me-2"></i>Appel d'offre en retard</h6><p class="mb-1"><strong>${appel.reference}</strong> - ${appel.agence}</p><p class="mb-0">Date de fin dépassée depuis ${appel.jours_retard} jour(s)</p>`;
+        container.appendChild(alerte);
+    });
+}
+
+function getColorForStatut(statut) {
+    switch(statut) {
+        case 'Gagné': return '#28a745';
+        case 'Perdu': return '#dc3545';
+        default: return null;
+    }
+}
+
+function showSuccessMessage(message) {
+    const toastContainer = document.getElementById('toast-container') || createToastContainer();
+    const toast = document.createElement('div');
+    toast.className = 'toast align-items-center text-white bg-success border-0';
+    toast.innerHTML = `<div class="d-flex"><div class="toast-body"><i class="fas fa-check-circle me-2"></i>${message}</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>`;
+    toastContainer.appendChild(toast);
+    new bootstrap.Toast(toast).show();
+}
+
+function showError(message) {
+    const toastContainer = document.getElementById('toast-container') || createToastContainer();
+    const toast = document.createElement('div');
+    toast.className = 'toast align-items-center text-white bg-danger border-0';
+    toast.innerHTML = `<div class="d-flex"><div class="toast-body"><i class="fas fa-exclamation-triangle me-2"></i>${message}</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>`;
+    toastContainer.appendChild(toast);
+    new bootstrap.Toast(toast).show();
+}
+
+function createToastContainer() {
+    const container = document.createElement('div');
+    container.id = 'toast-container';
+    container.className = 'toast-container position-fixed top-0 end-0 p-3';
+    container.style.zIndex = '9999';
+    document.body.appendChild(container);
+    return container;
+}
+
+function showAppelOffreDetails(id) {
+    const appel = appelsOffre.find(ao => ao.id === id);
+    if (appel) {
+        const modalHtml = `<div class="modal fade" id="detailModal" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content"><div class="modal-header bg-primary text-white"><h5 class="modal-title">Détails de ${appel.reference}</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="row"><div class="col-md-6"><p><strong>Agence:</strong> ${appel.agence}</p><p><strong>Prestations:</strong> ${appel.prestations.join(', ')}</p><p><strong>Responsable CA:</strong> ${appel.responsable}</p><p><strong>Date début:</strong> ${new Date(appel.date_debut).toLocaleDateString('fr-FR')}</p></div><div class="col-md-6"><p><strong>Date fin prévue:</strong> ${new Date(appel.date_fin).toLocaleDateString('fr-FR')}</p>${appel.date_fin_reelle ? `<p><strong>Date fin réelle:</strong> ${new Date(appel.date_fin_reelle).toLocaleDateString('fr-FR')}</p>` : ''}<p><strong>Statut:</strong> <span class="badge bg-${getStatusColor(appel.statut)}">${appel.statut}</span></p>${appel.commentaire_arret ? `<p><strong>Commentaire:</strong><br>${appel.commentaire_arret}</p>` : ''}</div></div>${appel.description ? `<hr><p><strong>Description:</strong><br>${appel.description}</p>` : ''}</div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button></div></div></div></div>`;
+        const modalContainer = document.createElement('div');
+        modalContainer.innerHTML = modalHtml;
+        document.body.appendChild(modalContainer);
+        const modal = new bootstrap.Modal(document.getElementById('detailModal'));
+        modal.show();
+        document.getElementById('detailModal').addEventListener('hidden.bs.modal', () => modalContainer.remove());
+    }
+}
+
+function getStatusColor(statut) {
+    const colors = { 'En attente': 'warning', 'En cours': 'primary', 'Gagné': 'success', 'Perdu': 'danger' };
+    return colors[statut] || 'secondary';
+}
+
+function preparerGagne(id) {
+    currentAppelId = id;
+    new bootstrap.Modal(document.getElementById('gagneModal')).show();
+}
+
+function confirmerGagne() {
+    if (!currentAppelId) return;
+    const commentaire = document.getElementById('commentaire_gagne').value;
+    fetch(`/agences/api/appels-offre/${currentAppelId}/statut/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
+        body: JSON.stringify({ statut: 'gagne', commentaire: commentaire })
+    }).then(r => r.json()).then(data => {
+        if (data.success) {
+            showSuccessMessage('Appel d\'offre marqué comme gagné !');
+            bootstrap.Modal.getInstance(document.getElementById('gagneModal')).hide();
+            loadAppelsOffre();
+        } else alert('Erreur: ' + data.error);
+    }).catch(e => alert('Erreur lors de la mise à jour du statut'));
+}
+
+function preparerPerdu(id) {
+    currentAppelId = id;
+    new bootstrap.Modal(document.getElementById('perduModal')).show();
+}
+
+function confirmerPerdu() {
+    if (!currentAppelId) return;
+    const commentaire = document.getElementById('commentaire_perdu').value;
+    fetch(`/agences/api/appels-offre/${currentAppelId}/statut/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
+        body: JSON.stringify({ statut: 'perdu', commentaire: commentaire })
+    }).then(r => r.json()).then(data => {
+        if (data.success) {
+            showSuccessMessage('Appel d\'offre marqué comme perdu !');
+            bootstrap.Modal.getInstance(document.getElementById('perduModal')).hide();
+            loadAppelsOffre();
+        } else alert('Erreur: ' + data.error);
+    }).catch(e => alert('Erreur lors de la mise à jour du statut'));
+}
+</script>
+
+{% endblock %}

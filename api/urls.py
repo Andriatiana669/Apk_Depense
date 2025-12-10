@@ -5,6 +5,8 @@ from . import views
 router = routers.DefaultRouter()
 router.register(r'users', views.UserViewSet)
 router.register(r'agencies', views.AgencyViewSet)
+router.register(r'prestation-types', views.PrestationTypeViewSet)
+router.register(r'appels-offres', views.AppelOffresViewSet)
 
 urlpatterns = [
     path('connexion/', views.connexion_view, name='connexion'),

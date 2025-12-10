@@ -1,0 +1,220 @@
+/* Import des icônes Bootstrap (garde-le si tu utilises les <i class="bi ..."></i>) */
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+
+/* Reset basique pour un look moderne (remplace @tailwind base) */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  line-height: 1.6;
+  color: #333;
+  background-color: #f9fafb; /* Fond gris clair neutre */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-align: center;
+}
+
+/* Styles customs pour tes composants (remplace @layer components) */
+.sidebar {
+  position: fixed;
+  width: 16rem; /* w-64 en Tailwind */
+  height: 100vh; /* h-screen */
+  padding: 1rem; /* p-4 */
+  overflow-y: auto;
+  border-right: 1px solid #e5e7eb; /* border-r border-base-200 (gris clair) */
+  background-color: #f9fafb; /* bg-base-100 (gris très clair) */
+  top: 0;
+  left: 0;
+  z-index: 10;
+}
+
+.content {
+  padding: 1.25rem; /* p-5 */
+  margin-left: 16rem; /* ml-64 pour offset sidebar */
+}
+
+/* Variables CSS pour tes couleurs customs (de base.html) */
+:root {
+  --brand-primary: #0080ff;
+  --brand-accent: #3093f7;
+}
+
+/* Améliorations optionnelles pour un look pro (ajoute si tu veux) */
+main {
+  min-height: calc(100vh - 4rem); /* Hauteur pleine moins header fixe si besoin */
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+ul, ol {
+  list-style: none;
+}
+
+
+/* LOGIN */
+.login {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+  font-family: 'Inter', sans-serif;
+}
+
+.login-container {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  border-radius: 24px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 440px;
+  padding: 48px 30px;
+  animation: slideUp 0.6s ease-out;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.logo {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.logo img {
+  width: 160px;
+  height: auto;
+  transition: transform 0.3s ease;
+}
+
+.logo img:hover {
+  transform: scale(1.05);
+}
+
+.login h2 {
+  color: #111827;
+  font-size: 28px;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.login p {
+  color: #6b7280;
+  font-size: 14px;
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+/* Animation pour le conteneur */
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Style des label */
+.login label {
+  width: 100%;
+  color: var(--text-label);
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 15px;
+  display: flex;
+  justify-content: left;
+}
+
+
+/* Style des inputs */
+.login input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: border-color 0.3s ease;
+  margin-bottom: 15px;
+}
+
+.login input:focus {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+/* Style du bouton */
+.login button[type="submit"] {
+  width: 100%;
+  padding: 12px;
+  background-color: #6366f1;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.login button[type="submit"]:hover {
+  background-color: #5856eb;
+}
+
+.login button[type="submit"]:disabled {
+  background-color: #a5b4fc;
+  cursor: not-allowed;
+}
+
+/* Style du lien "S'inscrire" */
+.login a {
+  color: #6366f1;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+.login a:hover {
+  color: #5856eb;
+}
+
+/* Style de l'erreur */
+.login .error-message {
+  padding: 12px;
+  background-color: #fee2e2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  color: #dc2626;
+  font-size: 14px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.login-link {
+  color: #6366f1;
+  margin-top: 30px;
+  margin-bottom: 5px;
+  transition: color 0.3s ease;
+}
+
+
+
+/* Responsive pour mobile : Cache sidebar sur petits écrans */
+@media (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+  }
+  
+  .content {
+    margin-left: 0;
+  }
+}

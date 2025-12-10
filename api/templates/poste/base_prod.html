@@ -3,6 +3,10 @@
 {% block main %}
   <div id="react-root" data-role="prod">
     <h2>Tableau de bord - Prod</h2>
-    <div id="dashboard-prod"></div>
+    {% include 'vues/Filtres.html' %}
+
+    <div id="dashboard-prod">
+      
+    </div>
   </div>
 {% endblock %}

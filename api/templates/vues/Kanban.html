@@ -1,0 +1,89 @@
+{% extends 'Agences/base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Vue Kanban -->
+<div id="kanban-view" class="view-content">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-columns me-2"></i>Tableau Kanban - Appels d'Offre
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="kanban-board" id="kanban-board">
+                        <!-- Colonnes Kanban générées dynamiquement -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<style>
+
+/* Styles Kanban */
+.kanban-board {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    padding: 20px 0;
+    min-height: 500px;
+}
+
+.kanban-column {
+    min-width: 300px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 15px;
+}
+
+.kanban-column-header {
+    font-weight: bold;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #dee2e6;
+}
+
+.kanban-card {
+    background: white;
+    border-radius: 6px;
+    padding: 15px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    cursor: pointer;
+    transition: all 0.2s;
+    border-left: 4px solid #6c757d;
+    position: relative;
+}
+
+.kanban-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.kanban-card.gagne {
+    border-left-color: #28a745 !important;
+    background: linear-gradient(135deg, #ffffff 0%, #f8fff8 100%);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .kanban-column {
+        min-width: 250px;
+    }
+
+    .filter-group {
+        max-height: 120px;
+    }
+}
+</style>
+
+<script>
+
+</script>
+
+{% endblock %}

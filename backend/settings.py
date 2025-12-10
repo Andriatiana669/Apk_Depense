@@ -1,4 +1,5 @@
 from pathlib import Path
+from datetime import timedelta
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -8,7 +9,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-*77m80)*4%uuvoj(s5!=%l$vs19v7go562_@0#nn#g(80bmzw%'
+SECRET_KEY = 'django-insecure-*77m80)*4%uuvoj(s5!=%l$vs19v7go562_@0#nn#g(80bmzw%'  # ← Remplace par une vraie clé générée (ex. python manage.py shell puis from django.core.management.utils import get_random_secret_key; print(get_random_secret_key()))
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -25,14 +26,17 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'api.apps.ApiConfig',
+    'corsheaders',  # ← Déplacé ici pour priorité
     'rest_framework',
+    'rest_framework_simplejwt',
+    'api',  # ← Garde seulement 'api' (supprime le doublon 'api.apps.ApiConfig' si c'est le même)
 ]
 
 # Use custom user model from api app
 AUTH_USER_MODEL = 'api.User'
 
 MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',  # ← En premier pour CORS
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -41,6 +45,29 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:3000",
+    "http://10.5.120.15:3000",
+    "http://127.0.0.1:3000",
+]
+
+CORS_ALLOW_CREDENTIALS = True  # ← Décommenté pour JWT/cookies
+
+# Évite les redirections HTML vers /accounts/login/ en API (force JSON 401)
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
+    'DEFAULT_RENDERER_CLASSES': [
+        'rest_framework.renderers.JSONRenderer',  # ← Ajouté : Force JSON, pas HTML redirect
+    ],
+}
+
+SIMPLE_JWT = {'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60)}
 
 ROOT_URLCONF = 'backend.urls'
 
@@ -96,7 +123,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'fr-FR'
 
 TIME_ZONE = 'UTC'
 

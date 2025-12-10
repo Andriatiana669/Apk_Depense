@@ -1,0 +1,307 @@
+{% load static %}
+
+<div class="row mb-4" style="position: relative; z-index: 1050;">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="fas fa-filter me-2"></i>Filtres
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <!-- Filtre État (complet avec checkboxes) -->
+                    <div class="col-md-3 mb-3">
+                        <div class="dropdown">
+                            <button class="btn btn-outline-secondary dropdown-toggle w-100 text-start d-flex align-items-center justify-content-between filter-dropdown"
+                                    type="button"
+                                    id="dropdownEtat" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Filtrer par état">
+                                <i class="fas fa-tasks me-2"></i>État
+                                <span id="etat-badge" class="badge bg-primary ms-1" style="display: none;"></span>
+                            </button>
+                            <div class="dropdown-menu p-3 ps-5" aria-labelledby="dropdownEtat" style="width: 100%; max-height: 300px; overflow-y: auto;">
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input filter-checkbox" type="checkbox" value="en_attente" id="filter-en-attente" checked data-filter-type="etat">
+                                    <label class="form-check-label" for="filter-en-attente">En Attente</label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input filter-checkbox" type="checkbox" value="en_cours" id="filter-en-cours" checked data-filter-type="etat">
+                                    <label class="form-check-label" for="filter-en-cours">En Cours</label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input filter-checkbox" type="checkbox" value="gagne" id="filter-gagne" checked data-filter-type="etat">
+                                    <label class="form-check-label" for="filter-gagne">Gagné</label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input filter-checkbox" type="checkbox" value="perdu" id="filter-perdu" checked data-filter-type="etat">
+                                    <label class="form-check-label" for="filter-perdu">Perdu</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filtre Agence -->
+                    <div class="col-md-3 mb-3">
+                        <div class="dropdown">
+                            <button class="btn btn-outline-secondary dropdown-toggle w-100 text-start d-flex align-items-center justify-content-between filter-dropdown"
+                                    type="button"
+                                    id="dropdownAgence" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Filtrer par agence">
+                                <i class="fas fa-building me-2"></i>Agence
+                                <span id="agence-badge" class="badge bg-primary ms-1" style="display: none;"></span>
+                            </button>
+                            <div class="dropdown-menu p-3 ps-5" aria-labelledby="dropdownAgence" style="width: 100%; max-height: 300px; overflow-y: auto;">
+                                {% for agence in agences %}
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input filter-checkbox" type="checkbox" value="{{ agence.nom }}" id="filter-agence-{{ agence.id }}" checked data-filter-type="agence">
+                                    <label class="form-check-label" for="filter-agence-{{ agence.id }}">
+                                        {{ agence.nom }}
+                                    </label>
+                                </div>
+                                {% empty %}
+                                <p class="text-muted mb-0">Aucune agence disponible</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filtre Responsable CA -->
+                    <div class="col-md-3 mb-3">
+                        <div class="dropdown">
+                            <button class="btn btn-outline-secondary dropdown-toggle w-100 text-start d-flex align-items-center justify-content-between filter-dropdown"
+                                    type="button"
+                                    id="dropdownCA" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Filtrer par responsable CA">
+                                <i class="fas fa-user-tie me-2"></i>Responsable CA
+                                <span id="ca-badge" class="badge bg-primary ms-1" style="display: none;"></span>
+                            </button>
+                            <div class="dropdown-menu p-3 ps-5" aria-labelledby="dropdownCA" style="width: 100%; max-height: 300px; overflow-y: auto;">
+                                <div id="filter-ca-content">
+                                    <!-- Chargé dynamiquement via JS -->
+                                    <p class="text-muted mb-0">Sélectionnez une agence pour charger les responsables</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filtre Types de Prestation -->
+                    <div class="col-md-3 mb-3">
+                        <div class="dropdown">
+                            <button class="btn btn-outline-secondary dropdown-toggle w-100 text-start d-flex align-items-center justify-content-between filter-dropdown"
+                                    type="button"
+                                    id="dropdownPrestation" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Filtrer par types de prestation">
+                                <i class="far fa-clipboard me-2"></i>Types de Prestation
+                                <span id="prestation-badge" class="badge bg-primary ms-1" style="display: none;"></span>
+                            </button>
+                            <div class="dropdown-menu p-3 ps-5" aria-labelledby="dropdownPrestation" style="width: 100%; max-height: 300px; overflow-y: auto;">
+                                {% for prestation in prestations %}
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input filter-checkbox" type="checkbox" value="{{ prestation.nom }}" id="filter-prestation-{{ prestation.id }}" checked data-filter-type="prestation">
+                                    <label class="form-check-label" for="filter-prestation-{{ prestation.id }}">
+                                        {{ prestation.nom }}
+                                    </label>
+                                </div>
+                                {% empty %}
+                                <p class="text-muted mb-0">Aucune prestation disponible</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-2">
+                    <div class="col-md-6 mb-3">
+                        <div class="dropdown">
+                            <button class="btn btn-outline-secondary dropdown-toggle w-100 text-start d-flex align-items-center justify-content-between filter-dropdown"
+                                    type="button"
+                                    id="dropdownAO" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Filtrer par appels d'offre">
+                                <i class="far fa-folder me-2"></i>Appels d'Offre
+                                <span id="ao-badge" class="badge bg-primary ms-1" style="display: none;"></span>
+                            </button>
+                            <div class="dropdown-menu p-3 ps-5" aria-labelledby="dropdownAO" style="width: 100%; max-height: 300px; overflow-y: auto;">
+                                <div id="filter-ao-content">
+                                    <!-- Chargé dynamiquement via JS -->
+                                    <p class="text-muted mb-0">Filtres AO chargés dynamiquement</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-3 d-flex justify-content-between">
+                    <button class="btn btn-sm btn-outline-secondary" id="reset-filters" aria-label="Réinitialiser les filtres">
+                        <i class="fas fa-redo me-1"></i>Réinitialiser les filtres
+                    </button>
+                    <button class="btn btn-sm btn-primary" id="apply-filters" aria-label="Appliquer les filtres (optionnel avec filtrage temps réel)">
+                        <i class="fas fa-check me-1"></i>Appliquer les filtres
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Styles pour filtres (persistants, badges, scroll) */
+.dropdown-menu.show { display: block !important; }
+.dropdown-menu { min-width: 250px; max-height: 300px; overflow-y: auto; }
+.dropdown-menu .form-check { padding: 0.25rem 1rem; cursor: pointer; }
+.dropdown-menu .form-check-input { margin-right: 0.5rem; }
+.dropdown-menu .form-check-label { user-select: none; }
+.filter-dropdown { background-color: #f8f9fa; border-color: #dee2e6; text-align: left; }
+.filter-dropdown:hover { background-color: #e9ecef; }
+.filter-dropdown.active { background-color: #0d6efd; color: white; border-color: #0d6efd; }
+.filter-dropdown.active::after { border-top-color: white; }
+.filter-indicator { width: 8px; height: 8px; background: #0d6efd; border-radius: 50%; margin-left: 5px; }
+@media (max-width: 768px) { .dropdown-menu { max-height: 200px; font-size: 0.875rem; } }
+</style>
+
+<script>
+/* JS pour filtres fonctionnels : temps réel, persistance, dynamique CA/AO */
+document.addEventListener('DOMContentLoaded', function() {
+    const STORAGE_KEY = 'filtresState';  // Clé localStorage
+    const TABLE_ID = 'ao-table';  // ID du tableau à filtrer (adapte si besoin)
+
+    // Empêche fermeture des dropdowns au clic dedans
+    document.querySelectorAll('.dropdown-menu').forEach(menu => {
+        menu.addEventListener('click', e => e.stopPropagation());
+    });
+
+    // Charge états depuis localStorage
+    function loadFiltersFromStorage() {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        document.querySelectorAll('.filter-checkbox').forEach(cb => {
+            if (saved[cb.id]) cb.checked = saved[cb.id];
+        });
+        updateBadges();  // Met à jour badges
+        applyFilters();  // Applique immédiatement
+    }
+
+    // Sauvegarde états dans localStorage
+    function saveFiltersToStorage() {
+        const state = {};
+        document.querySelectorAll('.filter-checkbox').forEach(cb => {
+            state[cb.id] = cb.checked;
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // Met à jour badges (nombre actifs)
+    function updateBadges() {
+        const badges = {
+            etat: document.getElementById('etat-badge'),
+            agence: document.getElementById('agence-badge'),
+            ca: document.getElementById('ca-badge'),
+            prestation: document.getElementById('prestation-badge'),
+            ao: document.getElementById('ao-badge')
+        };
+        Object.keys(badges).forEach(type => {
+            const count = document.querySelectorAll(`[data-filter-type="${type}"]:checked`).length;
+            const badge = badges[type];
+            if (badge) {
+                badge.textContent = count > 0 ? count : '';
+                badge.style.display = count > 0 ? 'inline' : 'none';
+                // Marque le bouton parent comme active si pas tout sélectionné
+                const total = document.querySelectorAll(`[data-filter-type="${type}"]`).length;
+                const button = document.getElementById(`dropdown${type.charAt(0).toUpperCase() + type.slice(1)}`);
+                if (button) button.classList.toggle('active', count < total && count > 0);
+            }
+        });
+    }
+
+    // Applique filtrage sur tableau
+    function applyFilters() {
+        const table = document.getElementById(TABLE_ID);
+        if (!table) return console.warn(`Tableau ${TABLE_ID} non trouvé.`);
+
+        const activeFilters = getActiveFilters();
+        const rows = table.querySelectorAll('tbody tr');  // Assume <tbody> ; adapte si besoin
+
+        rows.forEach(row => {
+            let show = true;
+            // Filtre par etat
+            if (activeFilters.etats.length && !activeFilters.etats.includes(row.dataset.etat)) show = false;
+            // Filtre par agence
+            if (activeFilters.agences.length && !activeFilters.agences.includes(row.dataset.agence)) show = false;
+            // Filtre par CA
+            if (activeFilters.ca.length && !activeFilters.ca.includes(row.dataset.ca)) show = false;
+            // Filtre par prestation (assume première prestation ; adapte si multiple)
+            if (activeFilters.prestations.length && !activeFilters.prestations.includes(row.dataset.prestation)) show = false;
+            // Filtre par AO (reference)
+            if (activeFilters.ao.length && !activeFilters.ao.includes(row.dataset.reference)) show = false;
+
+            row.style.display = show ? '' : 'none';
+        });
+
+        // Met à jour compteur rows visibles (optionnel)
+        const visibleCount = Array.from(rows).filter(r => r.style.display !== 'none').length;
+        console.log(`${visibleCount} lignes visibles après filtrage`);  // Ou affiche dans UI
+    }
+
+    // Récupère filtres actifs
+    function getActiveFilters() {
+        return {
+            etats: Array.from(document.querySelectorAll('#dropdownEtat .filter-checkbox:checked')).map(cb => cb.value),
+            agences: Array.from(document.querySelectorAll('#dropdownAgence .filter-checkbox:checked')).map(cb => cb.value),
+            ca: Array.from(document.querySelectorAll('#dropdownCA .filter-checkbox:checked')).map(cb => cb.value),
+            prestations: Array.from(document.querySelectorAll('#dropdownPrestation .filter-checkbox:checked')).map(cb => cb.value),
+            ao: Array.from(document.querySelectorAll('#dropdownAO .filter-checkbox:checked')).map(cb => cb.value)
+        };
+    }
+
+    // Écoute changements checkboxes pour filtrage temps réel + save
+    document.querySelectorAll('.filter-checkbox').forEach(cb => {
+        cb.addEventListener('change', function() {
+            saveFiltersToStorage();
+            updateBadges();
+            applyFilters();  // Temps réel !
+        });
+    });
+
+    // Dynamique pour CA : Sur change agence, fetch responsables
+    document.getElementById('dropdownAgence').addEventListener('shown.bs.dropdown', function() {
+        const selectedAgenceId = /* Récupère l'agence sélectionnée ; assume un input hidden ou data */ null;  // Adapte : ex. document.querySelector('input[name="selected_agence"]').value
+        if (selectedAgenceId) {
+            fetch(`/api/get-ca-users-agence/?agency_id=${selectedAgenceId}`)  // Utilise ta view
+                .then(res => res.json())
+                .then(data => {
+                    const content = document.getElementById('filter-ca-content');
+                    content.innerHTML = '';
+                    data.users.forEach(user => {
+                        const div = document.createElement('div');
+                        div.className = 'form-check mb-2';
+                        div.innerHTML = `
+                            <input class="form-check-input filter-checkbox" type="checkbox" value="${user.username}" id="filter-ca-${user.id}" checked data-filter-type="ca">
+                            <label class="form-check-label" for="filter-ca-${user.id}">${user.first_name} ${user.last_name} (${user.username})</label>
+                        `;
+                        content.appendChild(div);
+                    });
+                    if (data.users.length === 0) content.innerHTML = '<p class="text-muted mb-0">Aucun CA trouvé</p>';
+                    // Re-attache listeners aux nouveaux checkboxes
+                    content.querySelectorAll('.filter-checkbox').forEach(cb => cb.addEventListener('change', () => { saveFiltersToStorage(); updateBadges(); applyFilters(); }));
+                })
+                .catch(err => console.error('Erreur chargement CA:', err));
+        }
+    });
+
+    // Reset : Efface localStorage et recharge
+    document.getElementById('reset-filters').addEventListener('click', function() {
+        localStorage.removeItem(STORAGE_KEY);
+        document.querySelectorAll('.filter-checkbox').forEach(cb => cb.checked = true);
+        updateBadges();
+        applyFilters();
+        location.reload();  // Ou juste apply si pas besoin reload
+    });
+
+    // Apply (optionnel maintenant, car temps réel ; garde pour force refresh)
+    document.getElementById('apply-filters').addEventListener('click', function() {
+        applyFilters();
+        // Ferme dropdowns
+        document.querySelectorAll('.dropdown').forEach(dd => {
+            const bsDropdown = bootstrap.Dropdown.getInstance(dd) || new bootstrap.Dropdown(dd);
+            dd.classList.remove('show');
+        });
+    });
+
+    // Init
+    loadFiltersFromStorage();
+});
+</script>
